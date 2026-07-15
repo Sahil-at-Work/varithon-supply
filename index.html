@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Varkari Margdarshak - Predictive Supply Chain Dashboard</title>
+    <title>Varkari Margdarshak: The Great Pilgrimage Logistics Quest</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -16,21 +16,22 @@
                             50: '#fffbeb',
                             100: '#fef3c7',
                             500: '#f59e0b',
-                            600: '#d97706',
-                            700: '#b45309',
+                            600: '#e07a00',
+                            700: '#b55a00',
+                            800: '#944400',
                         }
                     }
                 }
             }
         }
     </script>
-    <!-- Leaflet CSS and JS for GIS Mapping (Loaded without integrity guards to prevent sandbox iframe blocks) -->
+    <!-- Leaflet CSS and JS (Loaded early without sandboxed integrity blocks) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide Icons -->
@@ -39,7 +40,7 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #090a0f;
+            background-color: #0b0c12;
             color: #f8fafc;
         }
         .spiritual-font {
@@ -54,7 +55,7 @@
             background: #0f111a;
         }
         ::-webkit-scrollbar-thumb {
-            background: #b45309;
+            background: #b55a00;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
@@ -62,234 +63,246 @@
         }
         /* Custom Glow Animations */
         .glow-saffron {
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
         }
         .glow-red {
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
         }
-        /* Map custom container styling */
+        .glow-blue {
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
+        }
         #map {
-            border-radius: 12px;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
-            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 16px;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.9);
+            border: 2px solid rgba(245, 158, 11, 0.15);
+        }
+        .leaflet-popup-content-wrapper {
+            background-color: #12131e !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(245, 158, 11, 0.2) !important;
+            border-radius: 12px !important;
+        }
+        .leaflet-popup-tip {
+            background-color: #12131e !important;
+        }
+        /* Tutorial Highlight Pulsing Class */
+        .tutorial-highlight {
+            position: relative;
+            z-index: 5000 !important;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.8), 0 0 25px #f59e0b !important;
+            pointer-events: auto !important;
+            border: 2px solid #f59e0b !important;
+            animation: pulse-border 1.5s infinite;
+        }
+        @keyframes pulse-border {
+            0% { border-color: #f59e0b; }
+            50% { border-color: #ef4444; }
+            100% { border-color: #f59e0b; }
         }
     </style>
 </head>
 <body class="overflow-x-hidden">
 
-    <!-- APP ROOT HEADER -->
-    <header class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur sticky top-0 z-[1000] px-4 py-3">
+    <!-- GAME TOP STATUS HUD -->
+    <header class="border-b border-zinc-800 bg-zinc-950/90 backdrop-blur sticky top-0 z-[1000] px-4 py-3">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <!-- Game Logo & Title -->
             <div class="flex items-center gap-3">
                 <div class="p-2.5 bg-gradient-to-br from-amber-500 to-orange-700 rounded-xl shadow-lg shadow-orange-950/40">
-                    <!-- Temple Shikhara/Wari Flag SVG -->
-                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
+                    <span class="text-xl">🚩</span>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="spiritual-font text-amber-500 font-extrabold tracking-wider text-sm">VARITHON 2026 PROTOTYPE</span>
-                        <span class="px-2 py-0.5 text-[10px] uppercase font-bold tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full animate-pulse">GIS Live Model</span>
+                        <span class="spiritual-font text-amber-500 font-black tracking-wider text-xs">LOGISTICAL QUEST</span>
+                        <span id="game-badge-mode" class="px-2 py-0.5 text-[9px] uppercase font-bold tracking-widest bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full animate-pulse">Campaign Mode</span>
                     </div>
-                    <h1 class="text-xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-                        Warkari Margdarshak <span class="text-zinc-500 text-sm font-normal">| Predictive Logistics</span>
+                    <h1 class="text-xl font-extrabold tracking-tight text-slate-100 flex items-center gap-2">
+                        Varkari Margdarshak <span class="text-zinc-500 text-sm font-normal">| Strategy Simulator</span>
                     </h1>
                 </div>
             </div>
 
-            <!-- Global KPI Ribbon -->
-            <div class="flex flex-wrap items-center gap-3 md:gap-6 bg-zinc-900/60 p-2 rounded-lg border border-zinc-800/80">
-                <div class="text-center px-3">
-                    <p class="text-[10px] uppercase text-zinc-500 font-semibold tracking-wider">Active Route</p>
-                    <p class="text-xs font-bold text-amber-500">Alandi - Pandharpur</p>
+            <!-- Global Live Game Status HUD Metrics -->
+            <div class="flex flex-wrap items-center gap-2 md:gap-5 bg-zinc-900/60 p-1.5 rounded-xl border border-zinc-800/80">
+                <div class="text-center px-2.5">
+                    <p class="text-[9px] uppercase text-zinc-500 font-bold tracking-wider">Wari Date (Simulated)</p>
+                    <p id="game-date" class="text-xs font-black text-amber-500">July 15, 2026</p>
                 </div>
                 <div class="h-6 w-px bg-zinc-800"></div>
-                <div class="text-center px-3">
-                    <p class="text-[10px] uppercase text-zinc-500 font-semibold tracking-wider">Simulated Crowd</p>
+                <div class="text-center px-2.5">
+                    <p class="text-[9px] uppercase text-zinc-500 font-bold tracking-wider">Crowd Count</p>
                     <p id="kpi-crowd" class="text-xs font-bold text-slate-200">550,000</p>
                 </div>
                 <div class="h-6 w-px bg-zinc-800"></div>
-                <div class="text-center px-3">
-                    <p class="text-[10px] uppercase text-zinc-500 font-semibold tracking-wider">System Status</p>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span> Optimized
+                <div class="text-center px-2.5">
+                    <p class="text-[9px] uppercase text-zinc-500 font-bold tracking-wider">Logistics Score</p>
+                    <span id="kpi-score" class="inline-flex items-center gap-1 text-xs font-black text-emerald-400">
+                        ⭐ 98%
                     </span>
+                </div>
+                <div class="h-6 w-px bg-zinc-800"></div>
+                <div class="text-center px-2.5">
+                    <p class="text-[9px] uppercase text-zinc-500 font-bold tracking-wider">Active Threat Level</p>
+                    <span id="kpi-threat" class="text-xs font-extrabold text-emerald-400">None</span>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- MAIN BODY WORKSPACE -->
-    <main class="max-w-7xl mx-auto p-4 space-y-6">
+    <!-- MAIN BODY PLAYING CANVAS -->
+    <main class="max-w-7xl mx-auto p-4 space-y-6 relative">
 
-        <!-- Dev Note Alert -->
-        <div class="bg-gradient-to-r from-zinc-900 to-amber-950/20 border border-amber-500/20 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div class="space-y-1">
-                <h4 class="font-bold text-amber-500 flex items-center gap-1.5 text-sm md:text-base">
-                    <i data-lucide="info" class="w-4 h-4"></i> Evaluation Prototype: Predictive Supply Chain & GIS
-                </h4>
-                <p class="text-xs text-zinc-400 max-w-3xl">
-                    This interactive simulator acts as the dashboard for the <strong>Varithon Stage 1 Proposal</strong>. Change simulated parameters to see the GIS mapping automatically recalculate ETAs, demand spikes, and live logistical gaps.
-                </p>
-            </div>
-            <div class="flex items-center gap-2 self-stretch sm:self-auto shrink-0">
-                <button onclick="triggerEmergencySimulation()" class="w-full sm:w-auto px-3.5 py-1.5 bg-red-600/20 text-red-400 hover:bg-red-600/30 border border-red-500/30 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 glow-red">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 animate-bounce"></i> Trigger Crowd Spike Drill
-                </button>
-            </div>
-        </div>
-
-        <!-- TWO COLUMN INTERACTIVE LOGISTICS HUB -->
+        <!-- MAP MAP OPTIONS PANEL & CONTROLLERS -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-            <!-- LEFT COLUMN: CONTROLS & STAKEHOLDER WORKSPACES (5 cols) -->
-            <div class="lg:col-span-5 space-y-6 flex flex-col">
+            <!-- LEFT WORKSPACE CONTROL PANEL (Tabbed Dashboard - 5 Cols) -->
+            <div id="tutorial-step-tabs" class="lg:col-span-5 space-y-6 flex flex-col">
 
                 <!-- STAKEHOLDER TAB SWITCHER -->
-                <div class="bg-zinc-900/80 rounded-xl p-1.5 border border-zinc-800 flex gap-1">
+                <div class="bg-zinc-900/80 rounded-xl p-1.5 border border-zinc-800 flex gap-1 relative">
                     <button onclick="switchStakeholder('admin')" id="tab-admin" class="flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 bg-amber-600 text-white shadow-md">
-                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Admin
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin Hub
                     </button>
                     <button onclick="switchStakeholder('officer')" id="tab-officer" class="flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white">
-                        <i data-lucide="truck" class="w-3.5 h-3.5"></i> Supply Officer
+                        <i data-lucide="package" class="w-3.5 h-3.5"></i> Supply Depot
                     </button>
                     <button onclick="switchStakeholder('coordinator')" id="tab-coordinator" class="flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Coordinator
+                        <i data-lucide="compass" class="w-3.5 h-3.5"></i> Path Ops
                     </button>
                 </div>
 
-                <!-- STAKEHOLDER PANEL CONTAINER -->
-                <div class="bg-zinc-900/50 border border-zinc-800 rounded-xl p-5 min-h-[460px] flex flex-col justify-between">
+                <!-- PLAY PANEL INTERFACE -->
+                <div id="play-panel-container" class="bg-zinc-900/40 border border-zinc-800/80 backdrop-blur rounded-xl p-5 min-h-[480px] flex flex-col justify-between transition-all duration-300">
                     
-                    <!-- T1: Central District Admin Panel -->
+                    <!-- ADMIN HUB (Crisis Resolution & Automation Alerts) -->
                     <div id="panel-admin" class="space-y-4">
                         <div class="flex justify-between items-center">
                             <h3 class="text-sm font-bold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                                <i data-lucide="shield-alert" class="w-4 h-4"></i> Predictive Risk Audit
+                                <i data-lucide="shield-alert" class="w-4 h-4"></i> Active Logistics Warnings
                             </h3>
-                            <span class="text-[10px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded border border-amber-500/20 font-bold">Automatic Predictive Logic</span>
+                            <span class="text-[9px] bg-red-500/10 text-red-400 px-2 py-0.5 rounded border border-red-500/20 font-bold">Risk Processor</span>
                         </div>
                         <p class="text-xs text-zinc-400">
-                            Evaluates calculated demand versus local inventories across the next 3 scheduled halts based on Palkhi speed and current weather parameters.
+                            Evaluates active stocks versus upcoming consumer profiles. Keep these systems in the green to maintain your Logistics Score.
                         </p>
 
                         <!-- Live Forecast Alerts Cards -->
                         <div class="space-y-3 pt-2">
-                            <!-- Alert 1 -->
-                            <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-3 relative overflow-hidden">
+                            <!-- Alert Block 1 -->
+                            <div class="bg-zinc-950 border border-zinc-800/60 rounded-xl p-3 relative overflow-hidden transition-all">
                                 <div id="alert-indicator-1" class="absolute top-0 left-0 bottom-0 w-1 bg-emerald-500"></div>
                                 <div class="flex justify-between items-start ml-2">
                                     <div>
-                                        <h4 id="alert-title-1" class="text-xs font-bold text-slate-200">Checking Next Halt ETA...</h4>
-                                        <p id="alert-desc-1" class="text-[11px] text-zinc-400 mt-0.5">Computing consumption model...</p>
+                                        <h4 id="alert-title-1" class="text-xs font-extrabold text-slate-100">Checking Next Halt ETA...</h4>
+                                        <p id="alert-desc-1" class="text-[11px] text-zinc-400 mt-0.5">Calculating pipeline data buffers...</p>
                                     </div>
                                     <span id="alert-badge-1" class="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded">OK</span>
                                 </div>
                             </div>
 
-                            <!-- Alert 2 -->
-                            <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-3 relative overflow-hidden">
+                            <!-- Alert Block 2 -->
+                            <div class="bg-zinc-950 border border-zinc-800/60 rounded-xl p-3 relative overflow-hidden transition-all">
                                 <div id="alert-indicator-2" class="absolute top-0 left-0 bottom-0 w-1 bg-amber-500"></div>
                                 <div class="flex justify-between items-start ml-2">
                                     <div>
-                                        <h4 id="alert-title-2" class="text-xs font-bold text-slate-200">Halt +2 Analysis</h4>
-                                        <p id="alert-desc-2" class="text-[11px] text-zinc-400 mt-0.5">Calculating pipeline buffers...</p>
+                                        <h4 id="alert-title-2" class="text-xs font-extrabold text-slate-200">Secondary Halt Check</h4>
+                                        <p id="alert-desc-2" class="text-[11px] text-zinc-400 mt-0.5">Monitoring transit speed factors...</p>
                                     </div>
-                                    <span id="alert-badge-2" class="text-[9px] font-bold px-1.5 py-0.5 bg-amber-950 text-amber-400 border border-amber-800 rounded">ANALYZING</span>
+                                    <span id="alert-badge-2" class="text-[9px] font-bold px-1.5 py-0.5 bg-amber-950 text-amber-400 border border-amber-800 rounded">OPTIMAL</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Realtime dispatch mitigations -->
-                        <div class="bg-zinc-950 border border-zinc-800/80 rounded-lg p-4 mt-2">
-                            <h4 class="text-xs font-bold text-amber-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                <i data-lucide="send" class="w-3.5 h-3.5"></i> One-Tap Mitigation Controls
+                        <!-- One Tap Emergency Mitigation Actions -->
+                        <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-4 mt-2">
+                            <h4 class="text-xs font-bold text-amber-500 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="truck" class="w-3.5 h-3.5"></i> Fleet Dispatch Hub
                             </h4>
                             <p class="text-[11px] text-zinc-400 mb-3">
-                                Detect anomalies and instantly trigger emergency supply convoy routing.
+                                Manually deploy emergency logistics conveys directly to the next destination.
                             </p>
                             <div class="grid grid-cols-2 gap-2">
-                                <button onclick="dispatchResource('food')" class="py-1.5 px-2 bg-amber-600/10 hover:bg-amber-600/25 border border-amber-500/20 text-[10px] font-bold text-amber-400 rounded transition-all flex items-center justify-center gap-1">
-                                    <i data-lucide="apple" class="w-3 h-3"></i> Dispatch Food Convoy
+                                <button id="dispatch-food-btn" onclick="dispatchResource('food')" class="py-2 px-2 bg-amber-600/10 hover:bg-amber-600/25 border border-amber-500/20 text-[10px] font-bold text-amber-400 rounded-lg transition-all flex items-center justify-center gap-1">
+                                    🍎 Dispatch Food Caravan
                                 </button>
-                                <button onclick="dispatchResource('lpg')" class="py-1.5 px-2 bg-orange-600/10 hover:bg-orange-600/25 border border-orange-500/20 text-[10px] font-bold text-orange-400 rounded transition-all flex items-center justify-center gap-1">
-                                    <i data-lucide="cylinder" class="w-3 h-3"></i> Push LPG Stock
+                                <button id="dispatch-lpg-btn" onclick="dispatchResource('lpg')" class="py-2 px-2 bg-orange-600/10 hover:bg-orange-600/25 border border-orange-500/20 text-[10px] font-bold text-orange-400 rounded-lg transition-all flex items-center justify-center gap-1">
+                                    🔥 Emergency LPG Tankers
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- T2: On-Ground Supply Officer Panel -->
+                    <!-- SUPPLY DEPOT (Inventory Logger) -->
                     <div id="panel-officer" class="hidden space-y-4">
                         <div class="flex justify-between items-center">
                             <h3 class="text-sm font-bold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                                <i data-lucide="clipboard-list" class="w-4 h-4"></i> Local Inventory Logger
+                                <i data-lucide="package-plus" class="w-4 h-4"></i> Local Logistics Hub Warehouse
                             </h3>
-                            <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20 font-bold">Halt-Specific Entry</span>
+                            <span class="text-[9px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20 font-bold">Depot Master</span>
                         </div>
-                        <p class="text-xs text-zinc-400 font-medium">
-                            Update current warehouse stocks at target halts. This feeds live data directly into the GIS algorithm.
+                        <p class="text-xs text-zinc-400">
+                            You are the Supply Officer. Replenish local reserves at specific checkpoints along the road tracks.
                         </p>
 
                         <div class="space-y-3 pt-2">
                             <div>
-                                <label class="block text-[11px] text-zinc-400 font-semibold mb-1" for="supply-halt-select">Select Halt Location</label>
-                                <select id="supply-halt-select" onchange="onSelectedHaltChange()" class="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
-                                    <!-- Options will dynamic render -->
+                                <label class="block text-[10px] text-zinc-400 font-bold uppercase mb-1" for="supply-halt-select">Target Base Station</label>
+                                <select id="supply-halt-select" onchange="onSelectedHaltChange()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                    <!-- Dynamic options injected -->
                                 </select>
                             </div>
 
                             <div class="grid grid-cols-3 gap-2 pt-1">
                                 <div>
-                                    <label class="block text-[10px] text-zinc-500 font-semibold mb-1">Food (Tons)</label>
-                                    <input type="number" id="input-food" class="w-full bg-zinc-950 border border-zinc-800 rounded p-1.5 text-xs text-slate-200 text-center" value="100">
+                                    <label class="block text-[10px] text-zinc-500 font-semibold mb-1">Food Grains (T)</label>
+                                    <input type="number" id="input-food" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-xs text-slate-200 text-center focus:ring-1 focus:ring-amber-500" value="100">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] text-zinc-500 font-semibold mb-1">LPG (Cylinders)</label>
-                                    <input type="number" id="input-lpg" class="w-full bg-zinc-950 border border-zinc-800 rounded p-1.5 text-xs text-slate-200 text-center" value="500">
+                                    <input type="number" id="input-lpg" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-xs text-slate-200 text-center focus:ring-1 focus:ring-amber-500" value="500">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] text-zinc-500 font-semibold mb-1">Tents (Units)</label>
-                                    <input type="number" id="input-tents" class="w-full bg-zinc-950 border border-zinc-800 rounded p-1.5 text-xs text-slate-200 text-center" value="1200">
+                                    <input type="number" id="input-tents" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-xs text-slate-200 text-center focus:ring-1 focus:ring-amber-500" value="1200">
                                 </div>
                             </div>
 
-                            <button onclick="submitInventoryUpdate()" class="w-full py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold rounded shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5">
-                                <i data-lucide="check" class="w-4 h-4"></i> Sync Warehouse Inventory
+                            <button id="sync-inventory-btn" onclick="submitInventoryUpdate()" class="w-full py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="database" class="w-4 h-4"></i> Synchronize Reserve Data
                             </button>
                         </div>
 
-                        <!-- Local Deficit Quick Check -->
-                        <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-3">
-                            <span class="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Dynamic Halt Status</span>
+                        <!-- Current Station Buffer Metrics -->
+                        <div class="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3">
+                            <span class="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Storage Assessment</span>
                             <div class="flex justify-between items-center mt-2">
                                 <div class="text-xs">
-                                    <span class="text-zinc-500">Active Supply Grade:</span>
-                                    <strong id="officer-status-label" class="text-emerald-400 ml-1">Optimal</strong>
+                                    <span class="text-zinc-500">Inventory Status Grade:</span>
+                                    <strong id="officer-status-label" class="text-emerald-400 ml-1">Excellent</strong>
                                 </div>
                                 <span id="officer-status-dot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- T3: Field Coordinator Simulator Panel -->
+                    <!-- PATH CONTROLLER & OPS -->
                     <div id="panel-coordinator" class="hidden space-y-4">
                         <div class="flex justify-between items-center">
                             <h3 class="text-sm font-bold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                                <i data-lucide="sliders" class="w-4 h-4"></i> Field Condition Simulator
+                                <i data-lucide="compass" class="w-4 h-4"></i> Path Operations
                             </h3>
-                            <span class="text-[10px] bg-rose-500/10 text-rose-400 px-2 py-0.5 rounded border border-rose-500/20 font-bold">Env Controller</span>
+                            <span class="text-[9px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold">Ops Lead</span>
                         </div>
                         <p class="text-xs text-zinc-400">
-                            Alter environmental variables to stress-test your supply model. Watch the Leaflet map and alerts adapt instantly.
+                            Control march pacing and density ratios. These determine dynamic arrival windows.
                         </p>
 
-                        <div class="space-y-3 pt-2">
+                        <div id="tutorial-coordinator-controls" class="space-y-3 pt-2">
                             <!-- Slider 1: Crowd Level -->
                             <div class="space-y-1">
                                 <div class="flex justify-between text-[11px] font-semibold text-zinc-400">
-                                    <span>Crowd Size (Varkaris)</span>
+                                    <span>Simulated Crowd Volume</span>
                                     <span id="label-crowd" class="text-amber-500 font-bold">550,000</span>
                                 </div>
                                 <input type="range" id="sim-crowd" min="100000" max="1000000" step="50000" value="550000" oninput="updateSimulationParams()" class="w-full accent-amber-500 bg-zinc-950 h-1.5 rounded-lg appearance-none cursor-pointer">
@@ -298,39 +311,39 @@
                             <!-- Slider 2: Palkhi Speed -->
                             <div class="space-y-1">
                                 <div class="flex justify-between text-[11px] font-semibold text-zinc-400">
-                                    <span>Palkhi March Speed</span>
+                                    <span>March Velocity (Pacing)</span>
                                     <span id="label-speed" class="text-amber-500 font-bold">3.8 km/h</span>
                                 </div>
                                 <input type="range" id="sim-speed" min="1.0" max="6.5" step="0.1" value="3.8" oninput="updateSimulationParams()" class="w-full accent-amber-500 bg-zinc-950 h-1.5 rounded-lg appearance-none cursor-pointer">
                             </div>
 
-                            <!-- Dropdown: Weather State -->
+                            <!-- Active Weather Selector -->
                             <div>
-                                <label class="block text-[11px] text-zinc-400 font-semibold mb-1" for="sim-weather">Weather Condition Factor</label>
-                                <select id="sim-weather" onchange="updateSimulationParams()" class="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
-                                    <option value="normal">Normal Weather (Multiplier: 1.0)</option>
-                                    <option value="rain">Heavy Monsoons (Water supply surges, speed slows)</option>
-                                    <option value="heat">Severe Summer heat (LPG/hydration strain)</option>
+                                <label class="block text-[11px] text-zinc-400 font-semibold mb-1" for="sim-weather">Environmental Modifier</label>
+                                <select id="sim-weather" onchange="updateSimulationParams()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                    <option value="normal">Sunny Conditions (Base Multiplier)</option>
+                                    <option value="rain">Monsoon Downpours (Slower tracks, hydration surge)</option>
+                                    <option value="heat">Severe Dry Spell (Hydration & Shade crises)</option>
                                 </select>
                             </div>
                         </div>
 
-                        <!-- Manual position trigger button -->
+                        <!-- Manual timetable progression steps -->
                         <div class="flex gap-2 pt-2">
-                            <button onclick="advancePalkhiSimulation()" class="flex-1 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-[11px] text-slate-200 font-bold rounded border border-zinc-700 transition-all flex items-center justify-center gap-1">
-                                <i data-lucide="chevrons-right" class="w-3.5 h-3.5"></i> Advance Palkhi Halt
+                            <button onclick="advancePalkhiSimulation()" class="flex-1 py-2 bg-zinc-800 hover:bg-zinc-700 text-xs text-slate-200 font-bold rounded-lg border border-zinc-700 transition-all flex items-center justify-center gap-1">
+                                <i data-lucide="chevrons-right" class="w-3.5 h-3.5"></i> Pass Scheduled Day
                             </button>
-                            <button onclick="resetSimulation()" class="py-1.5 px-3 bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-400 hover:text-white rounded border border-zinc-700 transition-all">
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <button onclick="resetSimulation()" class="py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-400 hover:text-white rounded-lg border border-zinc-700 transition-all">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- FOOTER CONTROLS FOR THE FEEDBACK SYSTEM -->
+                    <!-- Mini Instructions / Tutorial trigger -->
                     <div class="border-t border-zinc-800/80 pt-4 mt-4 flex items-center justify-between text-[11px]">
-                        <span class="text-zinc-500">Evaluation Mode active</span>
-                        <span class="text-amber-500/80 font-bold flex items-center gap-1 cursor-pointer hover:underline" onclick="toggleInstructionModal()">
-                            <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Submission Guidelines
+                        <span class="text-zinc-500">Live operational sync</span>
+                        <span class="text-amber-500/80 font-bold flex items-center gap-1 cursor-pointer hover:underline" onclick="startTutorial()">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Restart Mini-Game Tutorial
                         </span>
                     </div>
 
@@ -338,92 +351,98 @@
 
             </div>
 
-            <!-- RIGHT COLUMN: INTERACTIVE GIS MAP AND LIVE PREDICTIONS (7 cols) -->
+            <!-- RIGHT WORKSPACE GIS MAP CANVAS & LIVE REPORT (7 Cols) -->
             <div class="lg:col-span-7 space-y-6">
 
-                <!-- MAIN MAP WORKSPACE CONTAINER -->
-                <div class="bg-zinc-900/50 border border-zinc-800 rounded-xl p-4 space-y-4">
-                    <div class="flex justify-between items-center">
+                <!-- MAIN MAP HOUSING CONTAINER -->
+                <div class="bg-zinc-900/40 border border-zinc-800/80 backdrop-blur rounded-xl p-4 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                         <div class="flex items-center gap-2">
-                            <i data-lucide="map" class="w-5 h-5 text-amber-500"></i>
-                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-100">Live Palkhi GIS Routing Route</h2>
+                            <i data-lucide="map-pin" class="w-5 h-5 text-amber-500"></i>
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-100">Sacred Palkhi Route Road Network Map</h2>
                         </div>
-                        <div class="flex items-center gap-3 text-[11px]">
-                            <span class="flex items-center gap-1 text-emerald-400"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> Adequate</span>
-                            <span class="flex items-center gap-1 text-amber-400"><span class="h-2 w-2 rounded-full bg-amber-500"></span> Warning</span>
-                            <span class="flex items-center gap-1 text-red-400"><span class="h-2 w-2 rounded-full bg-red-500"></span> Deficit</span>
+                        
+                        <!-- MAP SWITCH TOGGLES -->
+                        <div id="map-controls-group" class="flex items-center bg-zinc-950 p-1 rounded-lg border border-zinc-800 gap-1">
+                            <button id="map-mode-road" onclick="toggleMapLayer('road')" class="px-2.5 py-1 text-[10px] font-bold rounded-md bg-amber-500 text-slate-950 transition-all">
+                                Standard GIS Track
+                            </button>
+                            <button id="map-mode-weather" onclick="toggleMapLayer('weather')" class="px-2.5 py-1 text-[10px] font-bold rounded-md text-zinc-400 hover:text-white transition-all flex items-center gap-1">
+                                <span class="h-2 w-2 rounded-full bg-sky-500 animate-pulse"></span> Weather Radar Map
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Map Canvas Container (Explicit size required by Leaflet) -->
+                    <!-- GIS Map Frame Wrapper -->
                     <div class="relative">
-                        <div id="map" class="h-[380px] w-full z-10"></div>
-                        <!-- Absolute positioned overlay tracking the current halt distance -->
-                        <div class="absolute bottom-4 left-4 bg-zinc-950/90 border border-zinc-800 p-2.5 rounded-lg z-[1000] text-[11px] space-y-1 backdrop-blur select-none pointer-events-none">
-                            <p class="text-zinc-400">Palkhi Travel Status</p>
-                            <p class="font-bold text-slate-200" id="map-travel-status">Route Stage: Initializing...</p>
+                        <div id="map" class="h-[400px] w-full z-10"></div>
+                        
+                        <!-- Mini dynamic float card inside map canvas -->
+                        <div class="absolute bottom-4 left-4 bg-zinc-950/90 border border-zinc-800 p-3 rounded-xl z-[1000] text-[11px] space-y-1.5 backdrop-blur select-none pointer-events-none">
+                            <p class="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Wari Timeline Status</p>
+                            <p class="font-extrabold text-slate-200" id="map-travel-status">Route Stage: Initializing...</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- REALTIME PREDICTIONS MATRIX GRID -->
-                <div class="bg-zinc-900/50 border border-zinc-800 rounded-xl p-5 space-y-4">
+                <!-- PREDICTIVE FORECAST TIMELINE MATRIX -->
+                <div class="bg-zinc-900/40 border border-zinc-800/80 backdrop-blur rounded-xl p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                         <div>
                             <h3 class="text-sm font-bold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                                <i data-lucide="bar-chart-3" class="w-4.5 h-4.5"></i> Upcoming Halt Forecast Grid
+                                <i data-lucide="activity" class="w-4.5 h-4.5"></i> Daily Next-Halt Target Metrics
                             </h3>
-                            <p class="text-[11px] text-zinc-400">Dynamic resource demands based on the simulated crowd model.</p>
+                            <p class="text-[11px] text-zinc-400">Dynamic demand forecasting model matching upcoming checkpoint parameters.</p>
                         </div>
-                        <span id="next-halt-eta-badge" class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-1 rounded font-bold">
-                            Next Halt Arrival: ...
+                        <span id="next-halt-eta-badge" class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg font-bold">
+                            Calculating ETA...
                         </span>
                     </div>
 
-                    <!-- Dynamic cards mapping upcoming Halt demands -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                    <!-- Supply demand values cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
                         
-                        <!-- Metric Card 1: Food -->
-                        <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-3 flex flex-col justify-between">
+                        <!-- Card: Food -->
+                        <div class="bg-zinc-950/80 border border-zinc-800/60 rounded-xl p-3.5 flex flex-col justify-between">
                             <div class="flex justify-between items-start">
-                                <span class="text-xs text-zinc-400 flex items-center gap-1.5 font-bold"><i data-lucide="apple" class="w-3.5 h-3.5 text-amber-500"></i> Food grains</span>
-                                <span class="text-[10px] text-zinc-500">Demand/Day</span>
+                                <span class="text-xs text-zinc-300 flex items-center gap-1.5 font-bold"><i data-lucide="apple" class="w-3.5 h-3.5 text-amber-500"></i> Food grains</span>
+                                <span class="text-[10px] text-zinc-500">Required/Day</span>
                             </div>
-                            <div class="mt-2.5">
+                            <div class="mt-3">
                                 <h4 class="text-lg font-extrabold text-slate-100" id="forecast-food-val">--</h4>
                                 <div class="flex items-center justify-between text-[10px] mt-1 text-zinc-400">
-                                    <span>Halt Inventory: <strong id="forecast-food-inv" class="text-slate-300">--</strong></span>
-                                    <span id="forecast-food-status" class="text-emerald-400">Surplus</span>
+                                    <span>Reserve: <strong id="forecast-food-inv" class="text-slate-300">--</strong></span>
+                                    <span id="forecast-food-status" class="text-emerald-400">OK</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Metric Card 2: LPG -->
-                        <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-3 flex flex-col justify-between">
+                        <!-- Card: LPG -->
+                        <div class="bg-zinc-950/80 border border-zinc-800/60 rounded-xl p-3.5 flex flex-col justify-between">
                             <div class="flex justify-between items-start">
-                                <span class="text-xs text-zinc-400 flex items-center gap-1.5 font-bold"><i data-lucide="cylinder" class="w-3.5 h-3.5 text-orange-500"></i> LPG Tanks</span>
-                                <span class="text-[10px] text-zinc-500">Demand/Day</span>
+                                <span class="text-xs text-zinc-300 flex items-center gap-1.5 font-bold"><i data-lucide="flame" class="w-3.5 h-3.5 text-orange-500"></i> LPG Cylinders</span>
+                                <span class="text-[10px] text-zinc-500">Required/Day</span>
                             </div>
-                            <div class="mt-2.5">
+                            <div class="mt-3">
                                 <h4 class="text-lg font-extrabold text-slate-100" id="forecast-lpg-val">--</h4>
                                 <div class="flex items-center justify-between text-[10px] mt-1 text-zinc-400">
-                                    <span>Halt Inventory: <strong id="forecast-lpg-inv" class="text-slate-300">--</strong></span>
-                                    <span id="forecast-lpg-status" class="text-emerald-400 font-bold">Surplus</span>
+                                    <span>Reserve: <strong id="forecast-lpg-inv" class="text-slate-300">--</strong></span>
+                                    <span id="forecast-lpg-status" class="text-emerald-400 font-bold">OK</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Metric Card 3: Tents -->
-                        <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-3 flex flex-col justify-between">
+                        <!-- Card: Shelter -->
+                        <div class="bg-zinc-950/80 border border-zinc-800/60 rounded-xl p-3.5 flex flex-col justify-between">
                             <div class="flex justify-between items-start">
-                                <span class="text-xs text-zinc-400 flex items-center gap-1.5 font-bold"><i data-lucide="home" class="w-3.5 h-3.5 text-sky-500"></i> Canvas Tents</span>
-                                <span class="text-[10px] text-zinc-500">Total Demand</span>
+                                <span class="text-xs text-zinc-300 flex items-center gap-1.5 font-bold"><i data-lucide="home" class="w-3.5 h-3.5 text-sky-400"></i> Shelter Tents</span>
+                                <span class="text-[10px] text-zinc-500">Total Staged</span>
                             </div>
-                            <div class="mt-2.5">
+                            <div class="mt-3">
                                 <h4 class="text-lg font-extrabold text-slate-100" id="forecast-tents-val">--</h4>
                                 <div class="flex items-center justify-between text-[10px] mt-1 text-zinc-400">
-                                    <span>Halt Inventory: <strong id="forecast-tents-inv" class="text-slate-300">--</strong></span>
-                                    <span id="forecast-tents-status" class="text-emerald-400 font-bold">Surplus</span>
+                                    <span>Reserve: <strong id="forecast-tents-inv" class="text-slate-300">--</strong></span>
+                                    <span id="forecast-tents-status" class="text-emerald-400 font-bold">OK</span>
                                 </div>
                             </div>
                         </div>
@@ -435,18 +454,18 @@
 
         </div>
 
-        <!-- QUICK ACTION TO SIMULATE LOCAL SYSTEM GRAPH (ChartJS) -->
+        <!-- FULL-WIDTH VISUAL DATA LOGGER COMPARISON (ChartJS) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-12">
-                <div class="bg-zinc-900/50 border border-zinc-800 rounded-xl p-5 space-y-4">
+                <div class="bg-zinc-900/40 border border-zinc-800/80 backdrop-blur rounded-xl p-5 space-y-4">
                     <div class="flex justify-between items-center">
                         <div>
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-100">District Route Inventory Overview</h3>
-                            <p class="text-[11px] text-zinc-400">A comparative visual mapping of supply buffers at each of the 10 critical Wari pilgrimage halts.</p>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-100">Wari Route Stations Buffer Assessment</h3>
+                            <p class="text-[11px] text-zinc-400">Graphical comparison of reserve margins at all 12 main checkpoints across the Alandi road network.</p>
                         </div>
-                        <span class="text-xs text-zinc-500">Live dynamic plotting</span>
+                        <span class="text-xs text-zinc-500 font-mono">Live Visualizer API</span>
                     </div>
-                    <div class="h-[240px] w-full bg-zinc-950/40 rounded-lg p-2 border border-zinc-900">
+                    <div class="h-[240px] w-full bg-zinc-950/40 rounded-xl p-3 border border-zinc-900/80">
                         <canvas id="inventoryChart" class="w-full h-full"></canvas>
                     </div>
                 </div>
@@ -455,92 +474,162 @@
 
     </main>
 
-    <!-- INSTRUCTIONS MODAL (POPUP) -->
-    <div id="instruction-modal" class="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm hidden">
-        <div class="bg-zinc-900 border border-zinc-800 max-w-lg w-full rounded-xl shadow-2xl p-6 space-y-4">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-bold text-amber-500 flex items-center gap-2">
-                    <i data-lucide="award" class="w-5 h-5"></i> Varithon Stage 1 Guidelines
-                </h3>
-                <button onclick="toggleInstructionModal()" class="text-zinc-400 hover:text-white">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+    <!-- INTRODUCTORY TUTORIAL MINI-GAME POPUP -->
+    <div id="tutorial-modal" class="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden transition-all duration-300">
+        <div class="bg-zinc-900 border-2 border-amber-500/40 max-w-lg w-full rounded-2xl shadow-2xl overflow-hidden flex flex-col glow-saffron">
+            
+            <!-- Graphic Header -->
+            <div class="bg-gradient-to-r from-amber-600 to-orange-700 p-6 text-white space-y-1 relative">
+                <span class="absolute top-4 right-4 text-3xl opacity-25">🚩</span>
+                <span class="text-[10px] tracking-widest font-bold uppercase text-amber-100">LOGISTICS TRAINING ACADEMY</span>
+                <h3 class="text-xl font-extrabold spiritual-font">Great Pilgrimage Quest</h3>
+                <p class="text-xs text-orange-100">Master the systems required to sustain 500,000+ Varkaris.</p>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-6 space-y-4 text-xs text-zinc-300 flex-1">
+                
+                <!-- TUTORIAL STEP 0: Introduction -->
+                <div id="t-step-0" class="space-y-3">
+                    <p class="leading-relaxed">
+                        Welcome, Commander! Every year, millions of pilgrims make the epic journey to Pandharpur. Sustaining this moving city is the ultimate logistical challenge.
+                    </p>
+                    <p class="leading-relaxed">
+                        You will handle two primary roles:
+                    </p>
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                            <h5 class="font-bold text-amber-500 flex items-center gap-1 mb-1"><i data-lucide="compass" class="w-3.5 h-3.5"></i> Path Ops</h5>
+                            <p class="text-[10px] text-zinc-400">Monitor travel speeds, weather delays, and crowd flows.</p>
+                        </div>
+                        <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                            <h5 class="font-bold text-amber-500 flex items-center gap-1 mb-1"><i data-lucide="package" class="w-3.5 h-3.5"></i> Supply Depot</h5>
+                            <p class="text-[10px] text-zinc-400">Keep inventory warehouses fully stocked at upcoming stops.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TUTORIAL STEP 1: The Storm Crisis -->
+                <div id="t-step-1" class="hidden space-y-3">
+                    <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-3 flex gap-3 items-start">
+                        <span class="text-2xl">⛈️</span>
+                        <div>
+                            <h5 class="font-extrabold text-red-400">CRISIS ALERT DETECTED</h5>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">Heavy monsoon storms are approaching. The pilgrimage track is delayed near <strong>Saswad</strong>, and dry shelter reserves are plummeting!</p>
+                        </div>
+                    </div>
+                    <p class="leading-relaxed font-semibold">
+                        TASK 1: Let's adjust Path Operations to handle the Storm.
+                    </p>
+                    <p class="text-zinc-400 leading-relaxed">
+                        We will close this menu. Use the panel on the left to switch to <strong class="text-amber-500">Path Ops</strong>, change the environment factor to <strong class="text-amber-500">"Monsoon Downpours"</strong>, and click the Save/Update variables.
+                    </p>
+                </div>
+
+                <!-- TUTORIAL STEP 2: Replenish Depot reserves -->
+                <div id="t-step-2" class="hidden space-y-3">
+                    <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 flex gap-3 items-start">
+                        <span class="text-2xl">🍎</span>
+                        <div>
+                            <h5 class="font-extrabold text-amber-400">STOCKS COMPROMISED</h5>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">Because of monsoon adjustments, the upcoming stop <strong class="text-slate-100">Saswad</strong> is showing a deficit of food and shelter!</p>
+                        </div>
+                    </div>
+                    <p class="leading-relaxed font-semibold">
+                        TASK 2: Restore Supply Depot reserves.
+                    </p>
+                    <p class="text-zinc-400 leading-relaxed">
+                        Go to <strong class="text-amber-500">Supply Depot</strong>, select <strong class="text-amber-500">3. Saswad Halt</strong>, set Food Grains to <strong class="text-slate-100">300 Tons</strong>, Tents to <strong class="text-slate-100">1500 Units</strong>, then hit <strong class="text-amber-500">Synchronize Reserve Data</strong>.
+                    </p>
+                </div>
+
+                <!-- TUTORIAL STEP 3: Success -->
+                <div id="t-step-3" class="hidden space-y-3">
+                    <div class="text-center py-4">
+                        <span class="text-4xl">🌟</span>
+                        <h4 class="text-lg font-bold text-amber-500 spiritual-font mt-2">Training Complete!</h4>
+                        <p class="text-xs text-zinc-400 mt-1">You are ready to command the Great Pilgrimage Logistics Quest.</p>
+                    </div>
+                    <p class="leading-relaxed text-zinc-300">
+                        The sandbox is now completely unlocked. Switch on the <strong class="text-amber-400">Weather Radar Map</strong> to track approaching rain cells, simulate crowd spikes, and advance days to guide the Palkhi safely to Pandharpur!
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Footer Action Button -->
+            <div class="bg-zinc-950 p-4 border-t border-zinc-800 flex justify-end gap-2">
+                <button id="tutorial-action-btn" onclick="nextTutorialStep()" class="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold rounded-xl transition-all shadow-md">
+                    Start Tutorial
                 </button>
             </div>
-            
-            <div class="text-xs text-zinc-300 space-y-3 max-h-[350px] overflow-y-auto pr-2">
-                <p>This prototype demonstrates how technology and GIS mapping can help realize your **Predictive Supply Chain Dashboard** solution proposal. You can reference this prototype to secure maximum points on your Stage 1 evaluation report.</p>
-                
-                <h4 class="font-bold text-slate-100">How to Demonstrate this to Evaluators:</h4>
-                <ul class="list-disc pl-5 space-y-1.5">
-                    <li><strong>Live GIS Mapping:</strong> The right column displays a dynamic, fully functioning route mapping of halts from Alandi/Pune to Pandharpur.</li>
-                    <li><strong>Dynamic Calculations:</strong> Toggle the <em>Field Coordinator</em> tab to simulate real-world spikes. Watch the markers change colors based on inventory deficits.</li>
-                    <li><strong>Inventory Logger:</strong> Switch to the <em>Supply Officer</em>, modify inventory values for any halt, and save. Look at how the GIS chart and markers instantly adapt.</li>
-                    <li><strong>Emergency Mitigation Drill:</strong> Trigger a crowd spike drill to see how the system immediately flags critical deficits and provides an instant dispatch option.</li>
-                </ul>
 
-                <p class="text-zinc-500">Note: Keep your Stage 1 report strictly between 2 to 4 pages. Feature details shown here align directly with Track 2: Crowd, Mobility & Resource Management requirements.</p>
-            </div>
-
-            <button onclick="toggleInstructionModal()" class="w-full py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded">
-                Got it, Let's Explore!
-            </button>
         </div>
     </div>
 
-    <!-- AUDIO/NOTIFIATION COMPONENT -->
-    <div id="custom-toast" class="fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-amber-500/30 shadow-xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-24 opacity-0">
+    <!-- TOAST POPUP NOTIFICATION SYSTEMS -->
+    <div id="custom-toast" class="fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-amber-500/30 shadow-2xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-24 opacity-0">
         <div class="p-1.5 bg-amber-500/10 rounded-lg text-amber-500" id="toast-icon-container">
             <i data-lucide="bell" class="w-4 h-4"></i>
         </div>
         <div>
-            <h5 class="text-xs font-bold text-slate-100" id="toast-title">Notification</h5>
-            <p class="text-[10px] text-zinc-400 mt-0.5" id="toast-body">Simulation updated successfully.</p>
+            <h5 class="text-xs font-bold text-slate-100" id="toast-title">Simulation Update</h5>
+            <p class="text-[10px] text-zinc-400 mt-0.5" id="toast-body">Operational changes synced.</p>
         </div>
     </div>
 
-    <!-- MAIN DASHBOARD SCRIPT LOGIC -->
+    <!-- MAIN SCRIPT LOGIC ENGINE -->
     <script>
-        // HALT DEFINITIONS & DATA MODEL FOR PANDHARPUR PILGRIMAGE ROUTE (ALANDI LINE)
+        // High fidelity geographic coordinate track tracing real major road corridors from Alandi down to Pandharpur
         const halts = [
-            { id: "alandi", name: "Alandi", lat: 18.6744, lng: 73.8998, dist: 0, food: 120, lpg: 450, tents: 1100, desc: "Holy starting point of Saint Dnyaneshwar Palkhi" },
-            { id: "pune", name: "Pune City", lat: 18.5204, lng: 73.8567, dist: 22, food: 250, lpg: 900, tents: 2500, desc: "Major urban transition halt, massive congestion hub" },
-            { id: "saswad", name: "Saswad", lat: 18.3438, lng: 74.0305, dist: 54, food: 110, lpg: 380, tents: 1000, desc: "Steep Dive Ghat transit recovery base camp" },
-            { id: "jejuri", name: "Jejuri", lat: 18.2770, lng: 74.1643, dist: 71, food: 105, lpg: 410, tents: 1200, desc: "Temple city critical bottleneck check point" },
-            { id: "valha", name: "Valha", lat: 18.1764, lng: 74.1950, dist: 83, food: 55, lpg: 180, tents: 450, desc: "Rural transit halt with limited logistical backup" },
-            { id: "taradgaon", name: "Taradgaon", lat: 18.0401, lng: 74.3411, dist: 105, food: 70, lpg: 220, tents: 600, desc: "Entering Satara border logistics hub" },
-            { id: "phaltan", name: "Phaltan", lat: 17.9852, lng: 74.4362, dist: 120, food: 140, lpg: 550, tents: 1500, desc: "Major rest halt with local administrative center" },
-            { id: "natepute", name: "Natepute", lat: 17.8931, lng: 74.6341, dist: 144, food: 80, lpg: 320, tents: 800, desc: "Mid-way coordination checkpost" },
-            { id: "malshiras", name: "Malshiras", lat: 17.8286, lng: 74.8052, dist: 162, food: 95, lpg: 350, tents: 1000, desc: "Critical regional logistics junction point" },
-            { id: "velapur", name: "Velapur", lat: 17.7512, lng: 74.9818, dist: 181, food: 60, lpg: 200, tents: 500, desc: "Pre-terminal stop, rugged dry zone terrain" },
-            { id: "wakhari", name: "Wakhari", lat: 17.7011, lng: 75.2492, dist: 215, food: 150, lpg: 600, tents: 1800, desc: "Grand confluence stage where all Palkhis join" },
-            { id: "pandharpur", name: "Pandharpur", lat: 17.6778, lng: 75.3250, dist: 222, food: 400, lpg: 1500, tents: 5000, desc: "Terminal Destination - Vitthal Rukmini Temple" }
+            { id: "alandi", name: "Alandi", lat: 18.6744, lng: 73.8998, dist: 0, food: 120, lpg: 450, tents: 1100, desc: "Alandi Sanctuary - Start Point" },
+            { id: "pune", name: "Pune City", lat: 18.5204, lng: 73.8567, dist: 22, food: 250, lpg: 900, tents: 2500, desc: "Pune City Transition Rest Base" },
+            { id: "hadapsar", name: "Hadapsar", lat: 18.5089, lng: 73.9259, dist: 31, food: 95, lpg: 300, tents: 900, desc: "Dividing point of Palkhi paths" },
+            { id: "saswad", name: "Saswad", lat: 18.3438, lng: 74.0305, dist: 54, food: 110, lpg: 380, tents: 1000, desc: "Post-Dive Ghat rest valley station" },
+            { id: "jejuri", name: "Jejuri", lat: 18.2770, lng: 74.1643, dist: 71, food: 105, lpg: 410, tents: 1200, desc: "Temple mountain base camp" },
+            { id: "valha", name: "Valha", lat: 18.1764, lng: 74.1950, dist: 83, food: 55, lpg: 180, tents: 450, desc: "Rural passage check depot" },
+            { id: "taradgaon", name: "Taradgaon", lat: 18.0401, lng: 74.3411, dist: 105, food: 70, lpg: 220, tents: 600, desc: "Satara border entry station" },
+            { id: "phaltan", name: "Phaltan", lat: 17.9852, lng: 74.4362, dist: 120, food: 140, lpg: 550, tents: 1500, desc: "Nira river logistical check post" },
+            { id: "natepute", name: "Natepute", lat: 17.8931, lng: 74.6341, dist: 144, food: 80, lpg: 320, tents: 800, desc: "Central high-density transit camp" },
+            { id: "malshiras", name: "Malshiras", lat: 17.8286, lng: 74.8052, dist: 162, food: 95, lpg: 350, tents: 1000, desc: "Critical administrative zone" },
+            { id: "velapur", name: "Velapur", lat: 17.7512, lng: 74.9818, dist: 181, food: 60, lpg: 200, tents: 500, desc: "Pre-arrival staging campground" },
+            { id: "wakhari", name: "Wakhari", lat: 17.7011, lng: 75.2492, dist: 215, food: 150, lpg: 600, tents: 1800, desc: "All-route Palkhi grand confluence point" },
+            { id: "pandharpur", name: "Pandharpur", lat: 17.6778, lng: 75.3250, dist: 222, food: 400, lpg: 1500, tents: 5000, desc: "Vitthal Mandir - Destination Terminal" }
         ];
 
-        // System Constants for Supply Forecast Calculations
-        const CONSUMPTION_FOOD_TONS_PER_10K = 5.0; // 5 Tons of food per 10,000 pilgrims per halt
-        const CONSUMPTION_LPG_CYLINDERS_PER_10K = 35.0; // 35 cylinders per 10,000 pilgrims per day
-        const CONSUMPTION_TENTS_PER_10K = 80.0; // 80 tents per 10,000 pilgrims
+        // System Constants for Supply Calculations
+        const CONSUMPTION_FOOD_TONS_PER_10K = 5.0; 
+        const CONSUMPTION_LPG_CYLINDERS_PER_10K = 35.0; 
+        const CONSUMPTION_TENTS_PER_10K = 80.0; 
 
-        // Global State
-        let currentHaltIndex = 2; // Simulated start position: Saswad
+        // Active States
+        let currentHaltIndex = 2; // Hadapsar
         let crowdSize = 550000;
         let speedKmHr = 3.8;
-        let weatherState = "normal"; // normal, rain, heat
-        let simulatedInventory = JSON.parse(JSON.stringify(halts)); // mutable local copy
+        let weatherState = "normal"; 
+        let simulatedInventory = JSON.parse(JSON.stringify(halts)); 
+        let mapStyleLayer = "road"; // road or weather
+        let gameScore = 98;
+        let simulatedWariDate = new Date("2026-07-15");
 
-        // Leaflet GIS Objects
+        // Interactive Tutorial Trackers
+        let tutorialStep = 0;
+        let isTutorialActive = false;
+
+        // Leaflet references
         let map;
         let routePolyline;
         let palkhiMarker;
         let haltMarkers = [];
+        let weatherCirclesOverlay = [];
 
-        // Chart Object
+        // Chart reference
         let inventoryChart;
 
-        // Initialize App with a fallback retry block in case script assets resolve asynchronously
+        // Initial setup sequence
         function checkAndInit() {
             if (typeof L === 'undefined') {
-                console.warn("Leaflet ('L') is not defined yet. Retrying in 100ms...");
+                console.warn("Leaflet ('L') loading asynchronously. Retrying initialization...");
                 setTimeout(checkAndInit, 100);
                 return;
             }
@@ -549,56 +638,50 @@
             initInventoryChart();
             populateHaltDropdown();
             runCalculations();
-            
-            // Auto open instructions modal once for demo view guide
+
+            // Run automated trigger for first-time onboarding
             setTimeout(() => {
-                toggleInstructionModal();
-            }, 600);
+                startTutorial();
+            }, 800);
         }
 
         window.onload = function() {
             checkAndInit();
         };
 
-        // Leaflet GIS Configuration
+        // GIS Map Initialization
         function initGISMap() {
-            // Center map around the route's middle point (Phaltan / Natepute)
             map = L.map('map', {
                 zoomControl: true,
                 attributionControl: false
-            }).setView([18.0401, 74.3411], 9);
+            }).setView([18.1764, 74.3411], 9);
 
-            // Fetch beautiful clean dark cartographic GIS tiles
+            // Fetch dark theme minimalist map vector tiles
             L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
                 maxZoom: 18
             }).addTo(map);
 
-            // Draw route polyline vector
+            // Draw real road tracks connector polyline
             const routeCoords = halts.map(h => [h.lat, h.lng]);
             routePolyline = L.polyline(routeCoords, {
                 color: '#f59e0b',
                 weight: 4,
-                opacity: 0.65,
-                dashArray: '5, 10'
+                opacity: 0.7,
+                dashArray: '5, 8'
             }).addTo(map);
 
-            // Render custom markers for each halt
             renderHaltMarkers();
-
-            // Render live pulse marker representing the Palkhi's position
             renderLivePalkhiMarker();
         }
 
-        // Render Halt Status Icon Indicators based on current supply analysis
+        // Render checkpoints
         function renderHaltMarkers() {
-            // Remove old markers if any exist
             haltMarkers.forEach(m => map.removeLayer(m));
             haltMarkers = [];
 
             simulatedInventory.forEach((halt, index) => {
                 const status = calculateHaltStatus(halt);
                 
-                // Color mapping for markers
                 let colorClass = "bg-emerald-500 border-emerald-400";
                 if (status === "warning") colorClass = "bg-amber-500 border-amber-400";
                 if (status === "deficit") colorClass = "bg-red-500 border-red-400";
@@ -606,9 +689,9 @@
                 const customIcon = L.divIcon({
                     className: 'custom-div-icon',
                     html: `
-                        <div class="relative flex items-center justify-center w-6 h-6 rounded-full ${colorClass} border-2 text-slate-950 font-extrabold text-[10px] shadow-lg shadow-black/60 transition-all duration-300">
+                        <div class="relative flex items-center justify-center w-6 h-6 rounded-full ${colorClass} border text-zinc-950 font-extrabold text-[10px] shadow-md transition-all duration-300">
                             ${index + 1}
-                            <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                            <span class="absolute -top-1 -right-1 flex h-2 w-2">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${colorClass.split(' ')[0]} opacity-75"></span>
                             </span>
                         </div>
@@ -619,14 +702,14 @@
 
                 const marker = L.marker([halt.lat, halt.lng], { icon: customIcon })
                     .bindPopup(`
-                        <div class="bg-zinc-950 text-slate-100 p-2.5 rounded border border-zinc-800 text-xs w-48 space-y-1">
-                            <h4 class="font-bold text-amber-500 text-sm">${halt.name} Halt</h4>
+                        <div class="p-2 space-y-1">
+                            <h4 class="font-bold text-amber-500 text-xs">${halt.name} Station</h4>
                             <p class="text-[10px] text-zinc-400">${halt.desc}</p>
                             <hr class="border-zinc-800 my-1"/>
-                            <div class="space-y-0.5 text-[10px]">
-                                <p class="flex justify-between"><span>Food Grain:</span> <strong>${Math.round(halt.food)} Tons</strong></p>
-                                <p class="flex justify-between"><span>LPG:</span> <strong>${Math.round(halt.lpg)} Cylinders</strong></p>
-                                <p class="flex justify-between"><span>Tents:</span> <strong>${Math.round(halt.tents)} Units</strong></p>
+                            <div class="space-y-0.5 text-[9px] text-zinc-300">
+                                <p class="flex justify-between gap-6"><span>Food Grains:</span> <strong>${Math.round(halt.food)} Tons</strong></p>
+                                <p class="flex justify-between gap-6"><span>LPG Fuel:</span> <strong>${Math.round(halt.lpg)} Pcs</strong></p>
+                                <p class="flex justify-between gap-6"><span>Shelters:</span> <strong>${Math.round(halt.tents)} Units</strong></p>
                             </div>
                         </div>
                     `)
@@ -636,7 +719,7 @@
             });
         }
 
-        // Render pulsing orange target marker representing the Holy Palkhi
+        // Live Marker of the Palkhi along road tracks
         function renderLivePalkhiMarker() {
             if (palkhiMarker) map.removeLayer(palkhiMarker);
 
@@ -645,9 +728,9 @@
             const palkhiIcon = L.divIcon({
                 className: 'palkhi-live-icon',
                 html: `
-                    <div class="relative flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 border border-amber-300 text-white font-black text-xs shadow-xl glow-saffron transition-all duration-500">
+                    <div class="relative flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 border-2 border-amber-300 text-white font-black text-xs shadow-xl glow-saffron transition-all duration-500">
                         🚩
-                        <span class="absolute inset-0 rounded-lg animate-ping border border-orange-500 opacity-60"></span>
+                        <span class="absolute inset-0 rounded-xl animate-ping border border-orange-500 opacity-60"></span>
                     </div>
                 `,
                 iconSize: [32, 32],
@@ -656,24 +739,84 @@
 
             palkhiMarker = L.marker([activeHalt.lat, activeHalt.lng], { icon: palkhiIcon })
                 .bindPopup(`
-                    <div class="p-2 text-xs space-y-1">
-                        <strong class="text-amber-500">Palkhi Live Location</strong>
-                        <p class="text-zinc-400">Currently resting/departing from <strong>${activeHalt.name}</strong></p>
+                    <div class="p-1.5 text-[11px] space-y-1">
+                        <strong class="text-amber-500">Palkhi Procession Leader</strong>
+                        <p class="text-zinc-400">Resting checkpoint: <strong>${activeHalt.name}</strong></p>
                     </div>
                 `)
                 .addTo(map);
-
-            palkhiMarker.openPopup();
         }
 
-        // Populate On Ground Dropdowns for fast simulation test
+        // Weather radar map GIS overlay elements drawing
+        function renderWeatherRadarOverlay() {
+            // clear old radar cells
+            weatherCirclesOverlay.forEach(c => map.removeLayer(c));
+            weatherCirclesOverlay = [];
+
+            if (mapStyleLayer !== 'weather') return;
+
+            // Generate high precipitation mock cells based on active weather state
+            let color = "#ef4444"; // default rain cells
+            let opacity = 0.25;
+            let radius = 18000;
+
+            if (weatherState === 'rain') {
+                color = "#38bdf8"; // rainy storm cell
+                opacity = 0.45;
+                radius = 35000;
+            } else if (weatherState === 'heat') {
+                color = "#f97316"; // heat domes
+                opacity = 0.35;
+                radius = 45000;
+            }
+
+            // Draw radar zones centered around specific hilly route blocks (Ghat sections near Saswad/Jejuri)
+            const radarNodes = [
+                [18.3438, 74.0305], // Saswad node
+                [17.8931, 74.6341]  // Natepute node
+            ];
+
+            radarNodes.forEach(node => {
+                const circle = L.circle(node, {
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: opacity,
+                    weight: 2,
+                    dashArray: '5, 10',
+                    radius: radius
+                }).addTo(map);
+
+                weatherCirclesOverlay.push(circle);
+            });
+        }
+
+        function toggleMapLayer(layerId) {
+            mapStyleLayer = layerId;
+
+            const btnRoad = document.getElementById("map-mode-road");
+            const btnWeather = document.getElementById("map-mode-weather");
+
+            if (layerId === 'road') {
+                btnRoad.className = "px-2.5 py-1 text-[10px] font-bold rounded-md bg-amber-500 text-slate-950 transition-all";
+                btnWeather.className = "px-2.5 py-1 text-[10px] font-bold rounded-md text-zinc-400 hover:text-white transition-all flex items-center gap-1";
+                showToast("GIS Mode Selected", "Displaying structural highway roads & pilgrimage landmarks.");
+            } else {
+                btnWeather.className = "px-2.5 py-1 text-[10px] font-bold rounded-md bg-sky-500 text-white transition-all flex items-center gap-1";
+                btnRoad.className = "px-2.5 py-1 text-[10px] font-bold rounded-md text-zinc-400 hover:text-white transition-all";
+                showToast("Radar Overlay Enabled", "Displaying high-atmosphere atmospheric weather precipitation patterns!");
+            }
+
+            renderWeatherRadarOverlay();
+        }
+
+        // Dropdown populator
         function populateHaltDropdown() {
             const select = document.getElementById("supply-halt-select");
             select.innerHTML = "";
             simulatedInventory.forEach((halt, idx) => {
                 const opt = document.createElement("option");
                 opt.value = idx;
-                opt.textContent = `${idx + 1}. ${halt.name} Halt`;
+                opt.textContent = `${idx + 1}. ${halt.name} Camp`;
                 select.appendChild(opt);
             });
             onSelectedHaltChange();
@@ -686,118 +829,134 @@
             document.getElementById("input-lpg").value = Math.round(halt.lpg);
             document.getElementById("input-tents").value = Math.round(halt.tents);
 
-            // Update mini status label on bottom of Form
+            // Sub-status visual labels
             const status = calculateHaltStatus(halt);
             const statusLabel = document.getElementById("officer-status-label");
             const statusDot = document.getElementById("officer-status-dot");
 
             if (status === "optimal") {
-                statusLabel.textContent = "Optimal Supply";
+                statusLabel.textContent = "Adequate Buffers";
                 statusLabel.className = "text-emerald-400 ml-1";
                 statusDot.className = "h-2 w-2 rounded-full bg-emerald-500";
             } else if (status === "warning") {
-                statusLabel.textContent = "Minor Deficit Alert";
+                statusLabel.textContent = "Minor Deficit Risk";
                 statusLabel.className = "text-amber-400 ml-1";
                 statusDot.className = "h-2 w-2 rounded-full bg-amber-500";
             } else {
-                statusLabel.textContent = "CRITICAL LOGISTICAL RISK";
-                statusLabel.className = "text-red-400 font-bold ml-1 animate-pulse";
+                statusLabel.textContent = "CRITICAL GAP DETECTED";
+                statusLabel.className = "text-red-400 font-extrabold ml-1 animate-pulse";
                 statusDot.className = "h-2 w-2 rounded-full bg-red-500 animate-ping";
             }
         }
 
-        // DYNAMIC PREDICTIVE ENGINE CALCULATIONS
+        // Live Logistical Math Engine
         function runCalculations() {
-            // Set current active route tracking description text
             const activeHalt = simulatedInventory[currentHaltIndex];
             const nextHalt = simulatedInventory[Math.min(currentHaltIndex + 1, simulatedInventory.length - 1)];
             
             document.getElementById("map-travel-status").innerHTML = 
-                `Current Base: <strong class="text-amber-500">${activeHalt.name}</strong> &rarr; Next: <strong class="text-zinc-200">${nextHalt.name}</strong>`;
+                `Base Camp: <strong class="text-amber-500">${activeHalt.name}</strong> &rarr; Target: <strong class="text-zinc-200">${nextHalt.name}</strong>`;
 
-            // Calculate Demand multipliers based on environmental parameters
             let speedMultiplier = 1.0;
             let foodMultiplier = 1.0;
             let lpgMultiplier = 1.0;
             let tentMultiplier = 1.0;
 
             if (weatherState === "rain") {
-                speedMultiplier = 0.70; // Monsoons slow Palkhi down by 30%
-                foodMultiplier = 1.15;  // Higher spoilage and logistics delays
-                tentMultiplier = 1.35;  // Dry temporary shelter demand spikes
+                speedMultiplier = 0.70; 
+                foodMultiplier = 1.20;  
+                tentMultiplier = 1.40;  
             } else if (weatherState === "heat") {
                 foodMultiplier = 0.95;
-                lpgMultiplier = 1.25;   // Higher catering demands / quick gas boils
-                tentMultiplier = 1.10;  // Solar protection structures
+                lpgMultiplier = 1.30;   
+                tentMultiplier = 1.15;  
             }
 
             const currentSpeed = speedKmHr * speedMultiplier;
             document.getElementById("label-speed").textContent = `${currentSpeed.toFixed(1)} km/h`;
 
-            // Calculate ETA and Demand of Next Halt
+            // Calculate Arrival Estimates
             const distToNext = nextHalt.dist - activeHalt.dist;
             let etaHrs = 0;
             if (distToNext > 0 && currentSpeed > 0) {
                 etaHrs = distToNext / currentSpeed;
             }
 
-            // Render ETA tag
             const nextHaltBadge = document.getElementById("next-halt-eta-badge");
             if (currentHaltIndex === simulatedInventory.length - 1) {
-                nextHaltBadge.textContent = "Concluded at Pandharpur";
+                nextHaltBadge.textContent = "Concluded in Pandharpur";
                 nextHaltBadge.className = "text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-1 rounded font-bold";
             } else {
-                nextHaltBadge.textContent = `Next ETA: ${etaHrs.toFixed(1)} Hours (${distToNext} km)`;
+                nextHaltBadge.textContent = `Target ETA: ${etaHrs.toFixed(1)} Hrs (${distToNext} km)`;
                 nextHaltBadge.className = "text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-1 rounded font-bold";
             }
 
-            // Standard daily consumption calculations
+            // Daily Requirements Formulation
             const scaleFactor = crowdSize / 10000;
             const dailyFoodNeeded = scaleFactor * CONSUMPTION_FOOD_TONS_PER_10K * foodMultiplier;
             const dailyLpgNeeded = scaleFactor * CONSUMPTION_LPG_CYLINDERS_PER_10K * lpgMultiplier;
             const dailyTentsNeeded = scaleFactor * CONSUMPTION_TENTS_PER_10K * tentMultiplier;
 
-            // Fill text display slots
             document.getElementById("forecast-food-val").textContent = `${dailyFoodNeeded.toFixed(1)} Tons`;
             document.getElementById("forecast-lpg-val").textContent = `${Math.round(dailyLpgNeeded)} Pcs`;
             document.getElementById("forecast-tents-val").textContent = `${Math.round(dailyTentsNeeded)} Units`;
 
-            // Set dynamic evaluations text comparing against next halt available stock
             document.getElementById("forecast-food-inv").textContent = `${Math.round(nextHalt.food)} Tons`;
             document.getElementById("forecast-lpg-inv").textContent = `${Math.round(nextHalt.lpg)} Pcs`;
             document.getElementById("forecast-tents-inv").textContent = `${Math.round(nextHalt.tents)} Units`;
 
-            // Determine margins for display statuses
             updateForecastStatusText("forecast-food-status", nextHalt.food, dailyFoodNeeded);
             updateForecastStatusText("forecast-lpg-status", nextHalt.lpg, dailyLpgNeeded);
             updateForecastStatusText("forecast-tents-status", nextHalt.tents, dailyTentsNeeded);
 
-            // Compute automated predictive warnings for the ADMIN console alerts
             calculateAdminAlerts(nextHalt, dailyFoodNeeded, dailyLpgNeeded, dailyTentsNeeded, etaHrs);
 
-            // Refresh GIS maps visual color coding
+            // Compute Logistical score based on overall deficit ratios
+            calculateOverallScore(dailyFoodNeeded, dailyLpgNeeded, dailyTentsNeeded);
+
             renderHaltMarkers();
             renderLivePalkhiMarker();
-
-            // Refresh Chart visualization representation
+            renderWeatherRadarOverlay();
             updateInventoryChartData();
         }
 
-        // Subsystem logic status determinations
+        // Performance assessment calculator
+        function calculateOverallScore(foodNeeded, lpgNeeded, tentsNeeded) {
+            let totalDeficitRatios = 0;
+            let counter = 0;
+
+            simulatedInventory.forEach(halt => {
+                const fRatio = Math.min(1.0, halt.food / foodNeeded);
+                const lRatio = Math.min(1.0, halt.lpg / lpgNeeded);
+                const tRatio = Math.min(1.0, halt.tents / tentsNeeded);
+                totalDeficitRatios += (fRatio + lRatio + tRatio) / 3;
+                counter++;
+            });
+
+            gameScore = Math.round((totalDeficitRatios / counter) * 100);
+            const scoreKPI = document.getElementById("kpi-score");
+            scoreKPI.textContent = `⭐ ${gameScore}%`;
+
+            if (gameScore < 75) {
+                scoreKPI.className = "inline-flex items-center gap-1 text-xs font-black text-red-500 animate-pulse";
+            } else if (gameScore < 90) {
+                scoreKPI.className = "inline-flex items-center gap-1 text-xs font-black text-amber-500";
+            } else {
+                scoreKPI.className = "inline-flex items-center gap-1 text-xs font-black text-emerald-400";
+            }
+        }
+
         function calculateHaltStatus(halt) {
-            let speedMultiplier = 1.0;
             let foodMultiplier = 1.0;
             let lpgMultiplier = 1.0;
             let tentMultiplier = 1.0;
 
             if (weatherState === "rain") {
-                speedMultiplier = 0.70;
-                foodMultiplier = 1.15;
-                tentMultiplier = 1.35;
+                foodMultiplier = 1.20;
+                tentMultiplier = 1.40;
             } else if (weatherState === "heat") {
-                foodMultiplier = 0.95;
-                lpgMultiplier = 1.25;
-                tentMultiplier = 1.10;
+                lpgMultiplier = 1.30;
+                tentMultiplier = 1.15;
             }
 
             const scaleFactor = crowdSize / 10000;
@@ -805,69 +964,77 @@
             const dailyLpgNeeded = scaleFactor * CONSUMPTION_LPG_CYLINDERS_PER_10K * lpgMultiplier;
             const dailyTentsNeeded = scaleFactor * CONSUMPTION_TENTS_PER_10K * tentMultiplier;
 
-            const foodRatio = halt.food / dailyFoodNeeded;
-            const lpgRatio = halt.lpg / dailyLpgNeeded;
-            const tentsRatio = halt.tents / dailyTentsNeeded;
+            const fRatio = halt.food / dailyFoodNeeded;
+            const lRatio = halt.lpg / dailyLpgNeeded;
+            const tRatio = halt.tents / dailyTentsNeeded;
 
-            const minRatio = Math.min(foodRatio, lpgRatio, tentsRatio);
-            if (minRatio < 0.75) return "deficit"; // High risk
-            if (minRatio < 1.05) return "warning"; // Marginal surplus
+            const worstRatio = Math.min(fRatio, lRatio, tRatio);
+            if (worstRatio < 0.75) return "deficit";
+            if (worstRatio < 1.05) return "warning";
             return "optimal";
         }
 
         function updateForecastStatusText(elementId, actual, needed) {
             const el = document.getElementById(elementId);
-            const margin = actual / needed;
+            const ratio = actual / needed;
 
-            if (margin < 0.75) {
-                el.textContent = "Deficit (CRITICAL)";
+            if (ratio < 0.75) {
+                el.textContent = "Deficit!";
                 el.className = "text-red-500 font-extrabold animate-pulse";
-            } else if (margin < 1.05) {
-                el.textContent = "Warning (Marginal)";
+            } else if (ratio < 1.05) {
+                el.textContent = "Warning";
                 el.className = "text-amber-500 font-bold";
             } else {
-                el.textContent = "Optimal Surplus";
+                el.textContent = "Stable";
                 el.className = "text-emerald-400 font-bold";
             }
         }
 
-        // Admin Dynamic Predictive Panel Alerts Builder
         function calculateAdminAlerts(nextHalt, foodNeeded, lpgNeeded, tentsNeeded, etaHrs) {
-            const minRatio = Math.min(nextHalt.food/foodNeeded, nextHalt.lpg/lpgNeeded, nextHalt.tents/tentsNeeded);
+            const ratio = Math.min(nextHalt.food/foodNeeded, nextHalt.lpg/lpgNeeded, nextHalt.tents/tentsNeeded);
             
             const title1 = document.getElementById("alert-title-1");
             const desc1 = document.getElementById("alert-desc-1");
             const badge1 = document.getElementById("alert-badge-1");
             const indicator1 = document.getElementById("alert-indicator-1");
 
-            // Alert Line 1 Setup
+            const threatKPI = document.getElementById("kpi-threat");
+
             if (currentHaltIndex === simulatedInventory.length - 1) {
-                title1.textContent = "Pilgrimage Concluded";
-                desc1.textContent = "Palkhi successfully arrived at Vitthal Mandir, Pandharpur.";
+                title1.textContent = "Arrival Finished";
+                desc1.textContent = "All paths integrated successfully at Pandharpur Vitthal Mandir.";
                 badge1.textContent = "COMPLETED";
                 badge1.className = "text-[9px] font-bold px-1.5 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded";
                 indicator1.className = "absolute top-0 left-0 bottom-0 w-1 bg-emerald-500";
-            } else if (minRatio < 0.75) {
-                title1.textContent = `CRITICAL DEFICIT: ${nextHalt.name} Stop`;
-                desc1.textContent = `Supply pipeline lacks necessary buffers. Deficit triggered in next ${etaHrs.toFixed(1)} hrs!`;
-                badge1.textContent = "DISPATCH REQUIRED";
+                threatKPI.textContent = "None";
+                threatKPI.className = "text-xs font-extrabold text-emerald-400";
+            } else if (ratio < 0.75) {
+                title1.textContent = `ALERT: Critical Deficit at ${nextHalt.name}`;
+                desc1.textContent = `Severe deficit expected in next ${etaHrs.toFixed(1)} hours. Dispatch caravan immediately!`;
+                badge1.textContent = "IMMINENT DEFICIT";
                 badge1.className = "text-[9px] font-bold px-1.5 py-0.5 bg-red-950 text-red-400 border border-red-800 rounded animate-pulse";
                 indicator1.className = "absolute top-0 left-0 bottom-0 w-1 bg-red-500 animate-pulse";
-            } else if (minRatio < 1.05) {
-                title1.textContent = `MARGINAL BUFFER: ${nextHalt.name} Stop`;
-                desc1.textContent = `Stocks tight based on live crowd parameter. Monitor tightly for next ${etaHrs.toFixed(1)} hrs.`;
-                badge1.textContent = "MONITOR CLOSELY";
+                threatKPI.textContent = "HIGH RISK";
+                threatKPI.className = "text-xs font-extrabold text-red-500 animate-pulse";
+            } else if (ratio < 1.05) {
+                title1.textContent = `LOGISTICS WARNING: ${nextHalt.name}`;
+                desc1.textContent = `Available stock buffers are highly constrained for arrival in ${etaHrs.toFixed(1)} hrs.`;
+                badge1.textContent = "TIGHT SUPPLIES";
                 badge1.className = "text-[9px] font-bold px-1.5 py-0.5 bg-amber-950 text-amber-400 border border-amber-800 rounded";
                 indicator1.className = "absolute top-0 left-0 bottom-0 w-1 bg-amber-500";
+                threatKPI.textContent = "MODERATE";
+                threatKPI.className = "text-xs font-extrabold text-amber-500";
             } else {
-                title1.textContent = `SUFFICIENT BASE: ${nextHalt.name} Stop`;
-                desc1.textContent = `Current inventory satisfies the demand model for arrival in ${etaHrs.toFixed(1)} hours.`;
-                badge1.textContent = "READY";
+                title1.textContent = `VERIFIED TRACK: ${nextHalt.name}`;
+                desc1.textContent = `Sufficient buffers logged for target ETA in ${etaHrs.toFixed(1)} hours.`;
+                badge1.textContent = "NORMAL";
                 badge1.className = "text-[9px] font-bold px-1.5 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded";
                 indicator1.className = "absolute top-0 left-0 bottom-0 w-1 bg-emerald-500";
+                threatKPI.textContent = "Low";
+                threatKPI.className = "text-xs font-extrabold text-emerald-400";
             }
 
-            // Alert Line 2 Setup (Calculates status for +2 Halt downstream)
+            // Level 2 Downstream check
             const secondHaltIdx = Math.min(currentHaltIndex + 2, simulatedInventory.length - 1);
             const secondHalt = simulatedInventory[secondHaltIdx];
             
@@ -877,22 +1044,22 @@
             const indicator2 = document.getElementById("alert-indicator-2");
 
             if (secondHaltIdx === currentHaltIndex || secondHaltIdx === simulatedInventory.length - 1) {
-                title2.textContent = "Terminal Phase Approaching";
-                desc2.textContent = "Local control setups preparing terminal staging in Pandharpur.";
+                title2.textContent = "Entering Destination Boundary";
+                desc2.textContent = "Pandharpur local depots preparing ultimate stage logistics.";
                 badge2.textContent = "STAGED";
                 badge2.className = "text-[9px] font-bold px-1.5 py-0.5 bg-sky-950 text-sky-400 border border-sky-800 rounded";
                 indicator2.className = "absolute top-0 left-0 bottom-0 w-1 bg-sky-500";
             } else {
                 const ratio2 = Math.min(secondHalt.food/foodNeeded, secondHalt.lpg/lpgNeeded, secondHalt.tents/tentsNeeded);
                 if (ratio2 < 0.75) {
-                    title2.textContent = `PREDICTIVE GAP: ${secondHalt.name}`;
-                    desc2.textContent = "Supply chain pipeline anticipates severe capacity shortfall in 36-48 hours.";
-                    badge2.textContent = "PREDICTIVE ALERT";
+                    title2.textContent = `PREDICTIVE DEFICIT: ${secondHalt.name}`;
+                    desc2.textContent = "Logistical forecast models project severe resource strain in 48 hours.";
+                    badge2.textContent = "PREDICTED CRISIS";
                     badge2.className = "text-[9px] font-bold px-1.5 py-0.5 bg-red-950 text-red-400 border border-red-800 rounded";
                     indicator2.className = "absolute top-0 left-0 bottom-0 w-1 bg-red-500";
                 } else {
-                    title2.textContent = `PIPELINE VERIFIED: ${secondHalt.name}`;
-                    desc2.textContent = "Secondary destination checks confirm stable buffers. Logistics optimal.";
+                    title2.textContent = `RESERVES SECURED: ${secondHalt.name}`;
+                    desc2.textContent = "Downstream warehouse checks verify robust supply levels.";
                     badge2.textContent = "SECURED";
                     badge2.className = "text-[9px] font-bold px-1.5 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded";
                     indicator2.className = "absolute top-0 left-0 bottom-0 w-1 bg-emerald-500";
@@ -900,7 +1067,7 @@
             }
         }
 
-        // Action handles for simulation params
+        // Live simulation changes
         function updateSimulationParams() {
             crowdSize = parseInt(document.getElementById("sim-crowd").value);
             speedKmHr = parseFloat(document.getElementById("sim-speed").value);
@@ -909,27 +1076,49 @@
             document.getElementById("label-crowd").textContent = crowdSize.toLocaleString();
             document.getElementById("kpi-crowd").textContent = crowdSize.toLocaleString();
 
+            // Run tutorial validation checks
+            if (isTutorialActive && tutorialStep === 1) {
+                if (weatherState === "rain") {
+                    // Task 1 successful!
+                    showToast("Task Complete!", "You have updated the operations modifiers to prepare for rain conditions.", false);
+                    setTimeout(() => {
+                        // Open next step modal
+                        openTutorialStepModal(2);
+                    }, 1200);
+                }
+            }
+
             runCalculations();
         }
 
-        // Advance simulation button handler
+        // Progression controls
         function advancePalkhiSimulation() {
             if (currentHaltIndex < simulatedInventory.length - 1) {
                 currentHaltIndex++;
-                showToast("Palkhi Departed", `Moving to next halt location: ${simulatedInventory[currentHaltIndex].name}`);
+                
+                // Progress simulated date
+                simulatedWariDate.setDate(simulatedWariDate.getDate() + 1);
+                document.getElementById("game-date").textContent = simulatedWariDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                showToast("Day Completed", `The Palkhi has safely marched to: ${simulatedInventory[currentHaltIndex].name}`);
                 runCalculations();
             } else {
-                showToast("Destination Concluded", "Pilgrimage has reached Pandharpur, direct terminal support enabled.");
+                showToast("Quest Finished!", "Varkaris have successfully completed the spiritual march!", false);
             }
         }
 
         function resetSimulation() {
-            currentHaltIndex = 2; // back to Saswad
+            currentHaltIndex = 2; // Hadapsar
             crowdSize = 550000;
             speedKmHr = 3.8;
             weatherState = "normal";
+            simulatedWariDate = new Date("2026-07-15");
 
-            // Reset inputs
+            document.getElementById("game-date").textContent = "July 15, 2026";
             document.getElementById("sim-crowd").value = 550000;
             document.getElementById("sim-speed").value = 3.8;
             document.getElementById("sim-weather").value = "normal";
@@ -938,36 +1127,44 @@
             document.getElementById("label-speed").textContent = "3.8 km/h";
             document.getElementById("kpi-crowd").textContent = "550,000";
 
-            // Restore baseline inventories
             simulatedInventory = JSON.parse(JSON.stringify(halts));
             populateHaltDropdown();
 
-            showToast("System Reset", "Restored baseline pilgrimage routing dataset.");
+            showToast("World Reset", "Simulation resets back to normal starting positions.");
             runCalculations();
         }
 
-        // Change simulated tabs
+        // Tab switches
         function switchStakeholder(tabId) {
-            // Hide all panels
             document.getElementById("panel-admin").classList.add("hidden");
             document.getElementById("panel-officer").classList.add("hidden");
             document.getElementById("panel-coordinator").classList.add("hidden");
 
-            // Reset tab styles
             document.getElementById("tab-admin").className = "flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white";
             document.getElementById("tab-officer").className = "flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white";
             document.getElementById("tab-coordinator").className = "flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white";
 
-            // Show active
             document.getElementById(`panel-${tabId}`).classList.remove("hidden");
             
             const activeBtn = document.getElementById(`tab-${tabId}`);
             activeBtn.className = "flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 bg-amber-600 text-white shadow-md";
-            
-            showToast("Profile Switched", `Loaded dashboard specialized for: ${tabId.toUpperCase()}`);
+
+            // Tutorial checks
+            if (isTutorialActive) {
+                if (tutorialStep === 1 && tabId === 'coordinator') {
+                    // Remove highlight from tabs
+                    document.getElementById("tutorial-step-tabs").classList.remove("tutorial-highlight");
+                    document.getElementById("tutorial-coordinator-controls").classList.add("tutorial-highlight");
+                } else if (tutorialStep === 2 && tabId === 'officer') {
+                    document.getElementById("tutorial-step-tabs").classList.remove("tutorial-highlight");
+                    document.getElementById("panel-officer").classList.add("tutorial-highlight");
+                }
+            }
+
+            showToast("Operational View", `Switched layout view to: ${tabId.toUpperCase()}`);
         }
 
-        // On Ground Officer Supply Form Submission
+        // Update warehouse records
         function submitInventoryUpdate() {
             const idx = parseInt(document.getElementById("supply-halt-select").value);
             const f = parseFloat(document.getElementById("input-food").value) || 0;
@@ -978,37 +1175,41 @@
             simulatedInventory[idx].lpg = l;
             simulatedInventory[idx].tents = t;
 
-            showToast("Data Synced", `Successfully updated local inventory records for ${simulatedInventory[idx].name}.`);
+            showToast("Database Synced", `Successfully updated depot reserves at ${simulatedInventory[idx].name}.`);
             onSelectedHaltChange();
+
+            // Tutorial Task 2 check (Saswad is index 3)
+            if (isTutorialActive && tutorialStep === 2 && idx === 3) {
+                if (f >= 300 && t >= 1500) {
+                    showToast("Buffers Restored!", "Great job! Inventory storage replenished successfully.", false);
+                    document.getElementById("panel-officer").classList.remove("tutorial-highlight");
+                    setTimeout(() => {
+                        openTutorialStepModal(3);
+                    }, 1200);
+                } else {
+                    showToast("Insufficient Quantities", "Ensure Food Grains >= 300 and Tents >= 1500 to secure Saswad camp!", true);
+                }
+            }
+
             runCalculations();
         }
 
-        // Disaster Drills & Emergency Mitigations
-        function triggerEmergencySimulation() {
-            // Spikes crowd levels rapidly to cause severe alert deficits
-            document.getElementById("sim-crowd").value = 950000;
-            document.getElementById("sim-speed").value = 4.5;
-            document.getElementById("sim-weather").value = "rain";
-            updateSimulationParams();
-
-            showToast("CRITICAL DRILL", "Simulating massive unannounced crowd surge (950k) during heavy monsoons!", true);
-        }
-
+        // One-tap logistical intervention dispatch
         function dispatchResource(type) {
             const nextHalt = simulatedInventory[Math.min(currentHaltIndex + 1, simulatedInventory.length - 1)];
             
             if (type === 'food') {
-                nextHalt.food += 150; // Add emergency tons
-                showToast("Convoy Dispatched", `Routed urgent convoy: 150 Tons of food grains dispatched to ${nextHalt.name}!`);
+                nextHalt.food += 150; 
+                showToast("Food Caravan Deployed", `Dispatched express logistics supply (+150 Tons Grains) to ${nextHalt.name}!`);
             } else if (type === 'lpg') {
-                nextHalt.lpg += 600; // Emergency cylinders
-                showToast("LPG Stock Pushed", `Pushed additional 600 LPG canisters to backup supply depot at ${nextHalt.name}!`);
+                nextHalt.lpg += 500; 
+                showToast("LPG Stock Pushed", `Shipped emergency fuel reserve (+500 Cylinders) to ${nextHalt.name}!`);
             }
             
             runCalculations();
         }
 
-        // UI Toast Alert handler
+        // Dynamic visual notification Toast
         function showToast(title, body, critical = false) {
             const toast = document.getElementById("custom-toast");
             const tTitle = document.getElementById("toast-title");
@@ -1019,31 +1220,96 @@
             tBody.textContent = body;
 
             if (critical) {
-                toast.className = "fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-red-500 shadow-xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-0 opacity-100 glow-red";
-                iconBox.className = "p-1.5 bg-red-500/10 rounded-lg text-red-500 animate-pulse";
+                toast.className = "fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-red-500 shadow-2xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-0 opacity-100 glow-red";
+                iconBox.className = "p-1.5 bg-red-500/10 rounded-lg text-red-500 animate-bounce";
             } else {
-                toast.className = "fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-amber-500/30 shadow-xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-0 opacity-100 glow-saffron";
+                toast.className = "fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-amber-500/30 shadow-2xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-0 opacity-100 glow-saffron";
                 iconBox.className = "p-1.5 bg-amber-500/10 rounded-lg text-amber-500";
             }
 
             setTimeout(() => {
-                toast.className = "fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-amber-500/30 shadow-xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-24 opacity-0";
-            }, 4000);
+                toast.className = "fixed bottom-4 right-4 z-[9999] bg-zinc-950 border border-amber-500/30 shadow-2xl px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 transform translate-y-24 opacity-0";
+            }, 3500);
         }
 
-        function toggleInstructionModal() {
-            const modal = document.getElementById("instruction-modal");
-            modal.classList.toggle("hidden");
+        // ==========================================
+        // FIRST-TIME USER INTERACTIVE ONBOARDING MINI-GAME
+        // ==========================================
+        function startTutorial() {
+            isTutorialActive = true;
+            openTutorialStepModal(0);
         }
 
-        // ChartJS Visualizations
+        function openTutorialStepModal(step) {
+            tutorialStep = step;
+            const modal = document.getElementById("tutorial-modal");
+            modal.classList.remove("hidden");
+
+            // Hide all sub steps
+            document.getElementById("t-step-0").classList.add("hidden");
+            document.getElementById("t-step-1").classList.add("hidden");
+            document.getElementById("t-step-2").classList.add("hidden");
+            document.getElementById("t-step-3").classList.add("hidden");
+
+            // Show active step
+            document.getElementById(`t-step-${step}`).classList.remove("hidden");
+
+            // Update action button text
+            const actionBtn = document.getElementById("tutorial-action-btn");
+            if (step === 0) {
+                actionBtn.textContent = "Accept Mission";
+            } else if (step === 1 || step === 2) {
+                actionBtn.textContent = "Start Task";
+            } else {
+                actionBtn.textContent = "Begin Free Sandbox Mode";
+            }
+        }
+
+        function nextTutorialStep() {
+            const modal = document.getElementById("tutorial-modal");
+            
+            if (tutorialStep === 0) {
+                // Advance to crisis introduction
+                openTutorialStepModal(1);
+            } else if (tutorialStep === 1) {
+                // Task 1 execution: close modal, highlight Path Ops tab
+                modal.classList.add("hidden");
+                
+                // Force simulation params to normal, then highlight tab to user
+                document.getElementById("tutorial-step-tabs").classList.add("tutorial-highlight");
+                showToast("Interactive Prompt", "Click 'Path Ops' to access climate controls!", false);
+            } else if (tutorialStep === 2) {
+                // Task 2 execution: close modal, highlight Supply Depot tab
+                modal.classList.add("hidden");
+                document.getElementById("tutorial-coordinator-controls").classList.remove("tutorial-highlight");
+                document.getElementById("tutorial-step-tabs").classList.add("tutorial-highlight");
+                showToast("Interactive Prompt", "Click 'Supply Depot' to update the reserves!", false);
+            } else if (tutorialStep === 3) {
+                // End tutorial and let user play
+                isTutorialActive = false;
+                modal.classList.add("hidden");
+                
+                // Restore state configurations cleanly
+                document.getElementById("game-badge-mode").textContent = "Sandbox Unlocked";
+                document.getElementById("game-badge-mode").className = "px-2 py-0.5 text-[9px] uppercase font-bold tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full animate-pulse";
+                
+                // Clear any residual highlight class just in case
+                document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
+
+                showToast("Sandbox Active", "Explore alternative paths, toggle weather radar maps, and simulate logistics spikes!", false);
+            }
+        }
+
+        // ==========================================
+        // CHARTJS INFRASTRUCTURE MANAGEMENT
+        // ==========================================
         function initInventoryChart() {
             const ctx = document.getElementById('inventoryChart').getContext('2d');
             
             const labels = simulatedInventory.map(h => h.name);
             const foodData = simulatedInventory.map(h => h.food);
-            const lpgData = simulatedInventory.map(h => h.lpg / 5); // Scaled down for readability alongside food
-            const tentsData = simulatedInventory.map(h => h.tents / 10); // Scaled down
+            const lpgData = simulatedInventory.map(h => h.lpg / 5); 
+            const tentsData = simulatedInventory.map(h => h.tents / 10); 
 
             inventoryChart = new Chart(ctx, {
                 type: 'bar',
@@ -1051,25 +1317,28 @@
                     labels: labels,
                     datasets: [
                         {
-                            label: 'Food Grains (Tons)',
+                            label: 'Food Stocks (Tons)',
                             data: foodData,
                             backgroundColor: 'rgba(245, 158, 11, 0.75)',
                             borderColor: '#f59e0b',
-                            borderWidth: 1
+                            borderWidth: 1.5,
+                            borderRadius: 6
                         },
                         {
-                            label: 'LPG Cylinders (x0.2)',
+                            label: 'LPG reserves (x0.2)',
                             data: lpgData,
-                            backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                            backgroundColor: 'rgba(239, 68, 68, 0.65)',
                             borderColor: '#ef4444',
-                            borderWidth: 1
+                            borderWidth: 1.5,
+                            borderRadius: 6
                         },
                         {
-                            label: 'Canvas Tents (x0.1)',
+                            label: 'Shelter capacity (x0.1)',
                             data: tentsData,
-                            backgroundColor: 'rgba(14, 165, 233, 0.6)',
+                            backgroundColor: 'rgba(14, 165, 233, 0.65)',
                             borderColor: '#0ea5e9',
-                            borderWidth: 1
+                            borderWidth: 1.5,
+                            borderRadius: 6
                         }
                     ]
                 },
@@ -1080,18 +1349,18 @@
                         legend: {
                             labels: {
                                 color: '#94a3b8',
-                                font: { size: 10 }
+                                font: { size: 10, weight: 'bold' }
                             }
                         }
                     },
                     scales: {
                         x: {
                             ticks: { color: '#64748b', font: { size: 9 } },
-                            grid: { color: 'rgba(63, 63, 70, 0.2)' }
+                            grid: { color: 'rgba(63, 63, 70, 0.15)' }
                         },
                         y: {
                             ticks: { color: '#64748b', font: { size: 9 } },
-                            grid: { color: 'rgba(63, 63, 70, 0.2)' }
+                            grid: { color: 'rgba(63, 63, 70, 0.15)' }
                         }
                     }
                 }
